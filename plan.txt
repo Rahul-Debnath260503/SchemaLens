@@ -1,0 +1,13 @@
+db_introspection/
+│
+├── extract_schema.py        # tables, columns, create scripts
+├── extract_views.py         # views + SQL
+├── extract_functions.py     # functions & procedures
+├── extract_sample_data.py   # first-row sample
+├── db_connection.py         # connection helper
+├── output/
+│   ├── tables/
+│   ├── views/
+│   ├── functions/
+│   └── samples/
+└── README.md

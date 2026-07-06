@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "db-to-definition"
+version = "0.1.0"
+description = "Extensible database introspection and knowledge artifact pipeline"
+requires-python = ">=3.9"
+dependencies = [
+    "psycopg2-binary>=2.9.9,<3.0",
+]
+
+[project.scripts]
+db-to-definition = "db_introspection.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["db_introspection*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+

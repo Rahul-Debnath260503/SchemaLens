@@ -1,0 +1,14 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+htmlcov/
+.venv/
+venv/
+
+# Generated extraction artifacts can contain sensitive schema and sample data.
+output/
+
+# Keep real credentials local. Use configuration.example.ini as the template.
+configuration.ini
+
