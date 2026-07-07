@@ -60,6 +60,8 @@ class KnowledgeCatalog:
         self.overview_chunks: Dict[str, KnowledgeChunk] = {}
         self.neighbors: Dict[str, Set[str]] = defaultdict(set)
         self.sources: Set[str] = set()
+        self.source_labels: Dict[str, str] = {}
+        self.source_object_counts: Counter[str] = Counter()
         self.schemas: Counter[str] = Counter()
         self.object_types: Counter[str] = Counter()
         self.fingerprint = ""
@@ -70,6 +72,8 @@ class KnowledgeCatalog:
         self.overview_chunks = {}
         self.neighbors = defaultdict(set)
         self.sources = set()
+        self.source_labels = {}
+        self.source_object_counts = Counter()
         self.schemas = Counter()
         self.object_types = Counter()
         fingerprint_parts: List[str] = []
@@ -78,6 +82,7 @@ class KnowledgeCatalog:
             catalog = _read_json(catalog_path)
             source_database = str(catalog.get("source_database") or "unknown")
             self.sources.add(source_database)
+            self.source_labels[source_database] = self._source_label(source_database)
             output_root = catalog_path.parent.parent
             fingerprint_parts.append(str(catalog.get("generated_at") or ""))
             for entry in catalog.get("objects", []):
@@ -90,6 +95,7 @@ class KnowledgeCatalog:
                 enriched_entry["source_database"] = source_database
                 enriched_entry["catalog_path"] = str(catalog_path)
                 self.objects[object_id] = enriched_entry
+                self.source_object_counts[source_database] += 1
                 self.schemas[str(entry.get("schema_name") or "unknown")] += 1
                 self.object_types[str(entry.get("object_type") or "unknown")] += 1
                 fingerprint_parts.append(str(entry.get("content_hash") or object_id))
@@ -128,6 +134,47 @@ class KnowledgeCatalog:
         if not self.chunks:
             raise KnowledgeBaseError("No searchable chunks were produced from the catalogs")
         return self
+
+    @staticmethod
+    def _source_label(source_database: str) -> str:
+        parts = [part for part in source_database.split(":") if part]
+        if len(parts) >= 3:
+            return parts[-1]
+        return source_database
+
+    def resolve_source(self, value: Optional[str]) -> Optional[str]:
+        if value is None:
+            return None
+        if value in self.sources:
+            return value
+        lowered = value.lower()
+        matches = [
+            source
+            for source, label in self.source_labels.items()
+            if label.lower() == lowered or source.lower() == lowered
+        ]
+        if len(matches) == 1:
+            return matches[0]
+        if len(matches) > 1:
+            raise KnowledgeBaseError(
+                f"Database name {value!r} is ambiguous. Use the full source_database value."
+            )
+        raise KnowledgeBaseError(
+            f"Database {value!r} is not indexed. Re-run extraction and schemalens index."
+        )
+
+    def available_databases(self) -> List[Dict[str, Any]]:
+        return [
+            {
+                "label": self.source_labels.get(source, source),
+                "source_database": source,
+                "object_count": self.source_object_counts.get(source, 0),
+            }
+            for source in sorted(
+                self.sources,
+                key=lambda item: (self.source_labels.get(item, item).lower(), item),
+            )
+        ]
 
     def _chunks_for_object(
         self,
@@ -237,6 +284,7 @@ class KnowledgeCatalog:
             "catalog_count": len(self.catalog_paths),
             "source_count": len(self.sources),
             "sources": sorted(self.sources),
+            "available_databases": self.available_databases(),
             "object_count": len(self.objects),
             "chunk_count": len(self.chunks),
             "schema_count": len(self.schemas),
@@ -244,4 +292,3 @@ class KnowledgeCatalog:
             "object_types": dict(self.object_types),
             "fingerprint": self.fingerprint,
         }
-

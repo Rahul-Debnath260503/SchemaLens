@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
-from typing import Any, Dict, List, Sequence
+from typing import Any, Dict, List, Optional, Sequence, Set
 
 import numpy as np
 
@@ -81,25 +81,38 @@ class FaissVectorStore(VectorStore):
         if self._index.ntotal != len(self._chunks):
             raise KnowledgeBaseError("FAISS index and chunk metadata are inconsistent")
 
-    def search(self, query_embedding: np.ndarray, limit: int) -> List[SearchHit]:
+    def search(
+        self,
+        query_embedding: np.ndarray,
+        limit: int,
+        source_databases: Optional[Set[str]] = None,
+    ) -> List[SearchHit]:
         self._load()
         vector = normalize_vectors(np.asarray(query_embedding, dtype="float32"))
         if vector.shape[1] != self._index.d:
             raise KnowledgeBaseError(
                 "Query embedding dimension does not match the FAISS index. Rebuild the index."
             )
-        count = min(limit, len(self._chunks))
+        count = len(self._chunks) if source_databases else min(limit, len(self._chunks))
         scores, positions = self._index.search(vector, count)
-        return [
-            SearchHit(
-                chunk=self._chunks[int(position)],
-                score=float(score),
-                vector_score=float(score),
-                retrieval_reason="semantic",
+        hits: List[SearchHit] = []
+        for score, position in zip(scores[0], positions[0]):
+            if position < 0:
+                continue
+            chunk = self._chunks[int(position)]
+            if source_databases and chunk.source_database not in source_databases:
+                continue
+            hits.append(
+                SearchHit(
+                    chunk=chunk,
+                    score=float(score),
+                    vector_score=float(score),
+                    retrieval_reason="semantic",
+                )
             )
-            for score, position in zip(scores[0], positions[0])
-            if position >= 0
-        ]
+            if len(hits) >= limit:
+                break
+        return hits
 
     def manifest(self) -> Dict[str, Any]:
         if not self.manifest_path.is_file():
@@ -108,4 +121,3 @@ class FaissVectorStore(VectorStore):
             return json.loads(self.manifest_path.read_text(encoding="utf-8"))
         except (OSError, json.JSONDecodeError):
             return {}
-

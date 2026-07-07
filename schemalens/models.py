@@ -50,6 +50,7 @@ class ChatMessage(BaseModel):
 class ChatRequest(BaseModel):
     message: str = Field(min_length=1, max_length=4000)
     history: List[ChatMessage] = Field(default_factory=list, max_length=30)
+    database_scope: Optional[str] = Field(default=None, max_length=220)
     request_id: Optional[str] = Field(
         default=None,
         min_length=8,
@@ -62,9 +63,20 @@ class ChatRequest(BaseModel):
     def clean_message(cls, value: str) -> str:
         return value.strip()
 
+    @field_validator("database_scope")
+    @classmethod
+    def clean_database_scope(cls, value: Optional[str]) -> Optional[str]:
+        if value is None:
+            return None
+        cleaned = value.strip()
+        if not cleaned or cleaned.lower() in {"all", "__all__", "all databases"}:
+            return None
+        return cleaned
+
 
 class SourceEvidence(BaseModel):
     object_id: str
+    source_database: str
     object_type: str
     fully_qualified_name: str
     identity: str

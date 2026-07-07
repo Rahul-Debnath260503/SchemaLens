@@ -1,13 +1,70 @@
-db_introspection/
-│
-├── extract_schema.py        # tables, columns, create scripts
-├── extract_views.py         # views + SQL
-├── extract_functions.py     # functions & procedures
-├── extract_sample_data.py   # first-row sample
-├── db_connection.py         # connection helper
-├── output/
-│   ├── tables/
-│   ├── views/
-│   ├── functions/
-│   └── samples/
-└── README.md
+Verify configuration.ini has this: must have true.
+[OUTPUT]
+namespace_by_profile = true 
+
+In .env, make sure this is set:
+SCHEMALENS_CATALOG_PATHS=output/*/manifests/catalog.json
+
+Check connection:
+.\.venv\Scripts\python.exe -m db_introspection --config configuration.ini --profile Afghanistan check-connection
+
+extract Afghanistan database
+.\.venv\Scripts\python.exe -m db_introspection --config configuration.ini --profile Afghanistan extract --strict
+
+Index Afghanistan database
+.\.venv\Scripts\python.exe -m schemalens index
+
+Serve Afghanistan database
+.\.venv\Scripts\python.exe -m schemalens serve
+
+
+
+What Is sslmode?
+sslmode controls whether PostgreSQL uses encrypted SSL/TLS connection.
+Common values:
+sslmode = disable
+Use no SSL. Fine for local development only.
+sslmode = prefer
+Try SSL first, but allow non-SSL if SSL is unavailable. Good default for local/dev.
+sslmode = require
+Must use SSL, but does not fully verify server identity.
+sslmode = verify-ca
+Use SSL and verify certificate authority.
+sslmode = verify-full
+Most secure. Use SSL, verify certificate authority, and verify hostname.
+For your local PostgreSQL:
+sslmode = prefer
+is okay.
+For production/company DB:
+sslmode = verify-full
+is better if certificates are configured.
+
+
+
+Future: Add Another DB
+Add another profile:
+[DATABASE:insurance]
+engine = postgresql
+host = your-host
+port = 5432
+dbname = insurance_db
+user = metadata_reader
+password = your_password
+sslmode = prefer
+Then run:
+.\.venv\Scripts\python.exe -m db_introspection --config configuration.ini --profile insurance check-connection
+Then:
+.\.venv\Scripts\python.exe -m db_introspection --config configuration.ini --profile insurance extract --strict
+Then:
+.\.venv\Scripts\python.exe -m schemalens index
+Then restart app:
+.\.venv\Scripts\python.exe -m schemalens serve
+The new DB will automatically appear in the SchemaLens dropdown as long as .env has:
+SCHEMALENS_CATALOG_PATHS=output/*/manifests/catalog.json
+
+# Delete the DB output folder manually or via Explorer
+# Then rebuild index
+.\.venv\Scripts\python.exe -m schemalens index
+
+# Then restart UI
+.\.venv\Scripts\python.exe -m schemalens serve

@@ -90,7 +90,11 @@ def create_app(settings: Optional[SchemaLensSettings] = None) -> FastAPI:
 
         async def generate_answer() -> ChatResponse:
             async with request.app.state.chat_slots:
-                return await service.answer(payload.message, payload.history)
+                return await service.answer(
+                    payload.message,
+                    payload.history,
+                    payload.database_scope,
+                )
 
         task = asyncio.create_task(generate_answer(), name=f"schemalens-chat-{request_id}")
         tasks[request_id] = task

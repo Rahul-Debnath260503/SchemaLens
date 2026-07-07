@@ -1,5 +1,5 @@
 # DB to Definition
-
+.\.venv\Scripts\python.exe -m schemalens serve
 This project contains two production-oriented layers:
 
 - `db_introspection` is a read-only PostgreSQL introspection pipeline that
@@ -164,12 +164,29 @@ password =
 sslmode = verify-full
 ```
 
-Set `namespace_by_profile = true`, then run:
+Set `namespace_by_profile = true` in `[OUTPUT]`, then run:
 
 ```powershell
 $env:DB_TO_DEFINITION_ANALYTICS_PASSWORD = "your-secret"
 python -m db_introspection --config configuration.ini --profile analytics extract --strict
 ```
+
+For SchemaLens, point the chatbot at every profile output with a glob:
+
+```dotenv
+SCHEMALENS_CATALOG_PATHS=output/*/manifests/catalog.json
+```
+
+Then rebuild the knowledge index and start the application:
+
+```powershell
+python -m schemalens index
+python -m schemalens serve
+```
+
+The SchemaLens UI will show `All Databases` plus each indexed database. Choosing
+a database filters retrieval before evidence is sent to the LLM, which keeps
+answers database-specific and avoids spending tokens on unrelated schemas.
 
 Each adapter must produce the same `DatabaseObject` and `DependencyEdge`
 contracts. Consequently, future chatbot ingestion can treat PostgreSQL and any

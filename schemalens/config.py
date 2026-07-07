@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import os
 import re
+from glob import glob
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Dict, List, Optional
@@ -49,10 +50,20 @@ def _catalog_paths(project_root: Path, raw: str) -> List[Path]:
         raise SettingsError("SCHEMALENS_CATALOG_PATHS must contain at least one catalog")
     paths: List[Path] = []
     for value in values:
+        has_glob = any(marker in value for marker in "*?[]")
+        if has_glob:
+            pattern = Path(value).expanduser()
+            pattern_text = str(pattern if pattern.is_absolute() else project_root / pattern)
+            matches = sorted(Path(match).resolve() for match in glob(pattern_text))
+            paths.extend(match for match in matches if match.is_file())
+            continue
         path = Path(value).expanduser()
         if not path.is_absolute():
             path = project_root / path
         paths.append(path.resolve())
+    paths = list(dict.fromkeys(paths))
+    if not paths:
+        raise SettingsError("SCHEMALENS_CATALOG_PATHS did not match any catalog files")
     return paths
 
 

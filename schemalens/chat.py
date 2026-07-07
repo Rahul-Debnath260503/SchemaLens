@@ -93,19 +93,31 @@ class SchemaLensChatService:
         self,
         message: str,
         history: Sequence[ChatMessage],
+        database_scope: Optional[str] = None,
     ) -> ChatResponse:
         self.settings.validate_for_chat()
         started = time.perf_counter()
+        resolved_source = self.catalog.resolve_source(database_scope)
+        source_databases = {resolved_source} if resolved_source else None
         query_embedding = await asyncio.to_thread(self.embedder.embed_query, message)
         hits = await asyncio.to_thread(
             self.retriever.search,
             message,
             query_embedding,
             self.settings.top_k,
+            source_databases,
         )
         context, used_hits = self._context(hits)
         bounded_history = list(history)[-self.settings.max_history :]
+        selected_database = (
+            resolved_source
+            if resolved_source
+            else "All indexed databases"
+        )
         user_prompt = (
+            "SELECTED DATABASE SCOPE\n"
+            "=======================\n"
+            f"{selected_database}\n\n"
             "DATABASE EVIDENCE\n"
             "=================\n"
             f"{context}\n\n"
@@ -171,6 +183,7 @@ class SchemaLensChatService:
             sources.append(
                 SourceEvidence(
                     object_id=hit.chunk.object_id,
+                    source_database=hit.chunk.source_database,
                     object_type=hit.chunk.object_type,
                     fully_qualified_name=str(name),
                     identity=hit.chunk.identity,

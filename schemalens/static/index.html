@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#112a2e">
   <title>SchemaLens</title>
   <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="/static/styles.css?v=3">
+  <link rel="stylesheet" href="/static/styles.css?v=4">
 </head>
 <body>
   <div class="terrain terrain-a" aria-hidden="true"></div>
@@ -32,6 +32,17 @@
         <span>New investigation</span>
         <span class="button-mark">+</span>
       </button>
+
+      <section class="rail-section scope-section">
+        <div class="section-heading"><span>Database scope</span></div>
+        <label class="scope-picker" for="databaseScope">
+          <span>Search inside</span>
+          <select id="databaseScope" aria-label="Choose database scope">
+            <option value="">All Databases</option>
+          </select>
+        </label>
+        <p class="scope-note" id="scopeNote">Answers can use evidence from every indexed database.</p>
+      </section>
 
       <section class="rail-section atlas-section">
         <div class="section-heading">
@@ -71,7 +82,7 @@
           <span></span><span></span>
         </button>
         <div>
-          <p class="breadcrumb">Odisha DSS <span>/</span> schema intelligence</p>
+          <p class="breadcrumb"><span id="activeDatabaseLabel">All Databases</span> <span>/</span> schema intelligence</p>
           <h2>Ask the architecture</h2>
         </div>
         <div class="runtime-badges">
@@ -85,7 +96,7 @@
           <div class="coordinate">20.9517 N / 85.0985 E</div>
           <p class="kicker">Your schema has a story.</p>
           <h3>Follow the data,<br><em>not the guesswork.</em></h3>
-          <p class="welcome-copy">SchemaLens searches extracted definitions, columns, routines, and lineage to produce answers grounded in database evidence.</p>
+          <p class="welcome-copy">SchemaLens searches extracted definitions, columns, routines, and lineage inside the selected database scope to produce answers grounded in evidence.</p>
           <div class="scope-line">
             <span></span>
             <p>No live queries. No invented objects. Every answer leaves a trail.</p>
@@ -132,6 +143,6 @@
     </article>
   </template>
 
-  <script src="/static/app.js?v=3" defer></script>
+  <script src="/static/app.js?v=4" defer></script>
 </body>
 </html>

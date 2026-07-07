@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import json
-from typing import Any, Dict, List, Sequence
+from typing import Any, Dict, List, Optional, Sequence, Set
 
 import numpy as np
 import psycopg2
@@ -185,11 +185,28 @@ class PostgresVectorStore(VectorStore):
         finally:
             connection.close()
 
-    def search(self, query_embedding: np.ndarray, limit: int) -> List[SearchHit]:
+    def search(
+        self,
+        query_embedding: np.ndarray,
+        limit: int,
+        source_databases: Optional[Set[str]] = None,
+    ) -> List[SearchHit]:
         vector = normalize_vectors(np.asarray(query_embedding, dtype="float32"))[0]
         connection = self._connect()
         try:
             with connection.cursor(cursor_factory=RealDictCursor) as cursor:
+                source_filter = (
+                    sql.SQL("AND source_database = ANY(%s)")
+                    if source_databases
+                    else sql.SQL("")
+                )
+                params: List[Any] = [
+                    _vector_literal(vector),
+                    self.settings.collection,
+                ]
+                if source_databases:
+                    params.append(sorted(source_databases))
+                params.extend([_vector_literal(vector), limit])
                 cursor.execute(
                     sql.SQL(
                         """
@@ -199,16 +216,12 @@ class PostgresVectorStore(VectorStore):
                                1 - (embedding <=> %s::vector) AS score
                         FROM {}
                         WHERE collection = %s
+                        {}
                         ORDER BY embedding <=> %s::vector
                         LIMIT %s
                         """
-                    ).format(self._qualified(self.table)),
-                    (
-                        _vector_literal(vector),
-                        self.settings.collection,
-                        _vector_literal(vector),
-                        limit,
-                    ),
+                    ).format(self._qualified(self.table), source_filter),
+                    params,
                 )
                 rows = [dict(row) for row in cursor.fetchall()]
         except psycopg2.Error as exc:
@@ -253,4 +266,3 @@ class PostgresVectorStore(VectorStore):
             return {}
         finally:
             connection.close()
-

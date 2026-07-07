@@ -60,6 +60,21 @@ def test_provider_key_selection_and_relative_paths(monkeypatch, tmp_path: Path) 
     assert settings.catalog_paths == [(tmp_path / "catalog.json").resolve()]
 
 
+def test_catalog_paths_support_profile_globs(monkeypatch, tmp_path: Path) -> None:
+    prepare_environment(monkeypatch, tmp_path)
+    first = tmp_path / "output" / "default" / "manifests" / "catalog.json"
+    second = tmp_path / "output" / "analytics" / "manifests" / "catalog.json"
+    first.parent.mkdir(parents=True)
+    second.parent.mkdir(parents=True)
+    first.write_text("{}", encoding="utf-8")
+    second.write_text("{}", encoding="utf-8")
+    monkeypatch.setenv("SCHEMALENS_CATALOG_PATHS", "output/*/manifests/catalog.json")
+
+    settings = load_settings(tmp_path / "missing.env", tmp_path)
+
+    assert settings.catalog_paths == sorted([first.resolve(), second.resolve()])
+
+
 def test_postgres_backend_requires_dsn_for_indexing(monkeypatch, tmp_path: Path) -> None:
     prepare_environment(monkeypatch, tmp_path)
     monkeypatch.setenv("USE_FAISS", "false")

@@ -16,6 +16,7 @@ def response(answer: str, object_name: str = "dss.rainfall") -> ChatResponse:
         sources=[
             SourceEvidence(
                 object_id="table:dss.rainfall:test",
+                source_database="postgresql:test:odisha",
                 object_type="table",
                 fully_qualified_name=object_name,
                 identity="rainfall",

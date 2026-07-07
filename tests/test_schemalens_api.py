@@ -65,7 +65,7 @@ def test_running_chat_can_be_cancelled(monkeypatch) -> None:
         def __init__(self, settings) -> None:
             pass
 
-        async def answer(self, message, history):
+        async def answer(self, message, history, database_scope=None):
             started.set()
             try:
                 await asyncio.sleep(30)
@@ -106,3 +106,20 @@ def test_running_chat_can_be_cancelled(monkeypatch) -> None:
     assert response.json()["status"] == "cancellation_requested"
     assert cancelled.is_set()
     assert chat_response.status_code == 499
+
+
+def test_health_exposes_available_database_picker_options(
+    monkeypatch, tmp_path: Path
+) -> None:
+    settings = settings_for(monkeypatch, tmp_path, build_catalog(tmp_path))
+
+    with TestClient(create_app(settings)) as client:
+        health = client.get("/api/health").json()
+
+    assert health["available_databases"] == [
+        {
+            "label": "odisha",
+            "source_database": "postgresql:test:odisha",
+            "object_count": 1,
+        }
+    ]

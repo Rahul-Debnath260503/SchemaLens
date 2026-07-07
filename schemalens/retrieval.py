@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import re
 from collections import defaultdict
-from typing import Dict, List, Sequence, Set, Tuple
+from typing import Dict, List, Optional, Sequence, Set, Tuple
 
 import numpy as np
 
@@ -69,11 +69,18 @@ class HybridRetriever:
             )
         return manifest
 
-    def _lexical(self, question: str, limit: int) -> List[SearchHit]:
+    def _lexical(
+        self,
+        question: str,
+        limit: int,
+        source_databases: Optional[Set[str]] = None,
+    ) -> List[SearchHit]:
         query_tokens = _tokens(question)
         lowered = question.lower()
         scored: List[SearchHit] = []
         for chunk in self.catalog.chunks:
+            if source_databases and chunk.source_database not in source_databases:
+                continue
             chunk_tokens = _tokens(chunk.text)
             overlap = len(query_tokens & chunk_tokens)
             if overlap == 0:
@@ -108,10 +115,15 @@ class HybridRetriever:
         question: str,
         query_embedding: np.ndarray,
         limit: int,
+        source_databases: Optional[Set[str]] = None,
     ) -> List[SearchHit]:
         self.validate_index()
-        semantic = self.vector_store.search(query_embedding, limit * 4)
-        lexical = self._lexical(question, limit * 4)
+        semantic = self.vector_store.search(
+            query_embedding,
+            limit * 4,
+            source_databases=source_databases,
+        )
+        lexical = self._lexical(question, limit * 4, source_databases)
 
         merged: Dict[str, SearchHit] = {}
         for rank, hit in enumerate(semantic):
@@ -172,6 +184,8 @@ class HybridRetriever:
             for neighbor_id in sorted(self.catalog.neighbors.get(object_id, set())):
                 overview = self.catalog.overview_for(neighbor_id)
                 if not overview or overview.chunk_id in selected_chunks:
+                    continue
+                if source_databases and overview.source_database not in source_databases:
                     continue
                 selected.append(
                     SearchHit(

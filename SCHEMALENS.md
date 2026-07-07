@@ -181,8 +181,20 @@ semicolon:
 SCHEMALENS_CATALOG_PATHS=output/default/manifests/catalog.json;output/analytics/manifests/catalog.json
 ```
 
+For a growing team workspace, prefer profile-based extraction with
+`namespace_by_profile=true`, then use one glob that automatically discovers new
+database profiles:
+
+```dotenv
+SCHEMALENS_CATALOG_PATHS=output/*/manifests/catalog.json
+```
+
 Stable object IDs include source database identity, so the chatbot can retrieve
 from several databases without collisions and will cite the relevant source.
+The UI exposes a database selector with `All Databases` plus each indexed
+database. Selecting a specific database filters semantic search, keyword search,
+dependency expansion, and LLM context to that database only, reducing token cost
+while preserving answer quality.
 
 ## 5. Build the Knowledge Index
 
@@ -202,6 +214,9 @@ The command:
 Re-run indexing after database extraction or after changing the embedding
 model. SchemaLens detects stale indexes and refuses to answer until they are
 rebuilt.
+When `SCHEMALENS_CATALOG_PATHS` uses a glob, extracting a new profile and
+running `python -m schemalens index` is enough for that database to appear in
+the UI selector.
 
 Check readiness at any time:
 

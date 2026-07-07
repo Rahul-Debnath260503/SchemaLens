@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
-from typing import Any, Dict, List, Sequence
+from typing import Any, Dict, List, Optional, Sequence, Set
 
 import numpy as np
 
@@ -19,7 +19,12 @@ class VectorStore(ABC):
         raise NotImplementedError
 
     @abstractmethod
-    def search(self, query_embedding: np.ndarray, limit: int) -> List[SearchHit]:
+    def search(
+        self,
+        query_embedding: np.ndarray,
+        limit: int,
+        source_databases: Optional[Set[str]] = None,
+    ) -> List[SearchHit]:
         raise NotImplementedError
 
     @abstractmethod
@@ -32,4 +37,3 @@ class VectorStore(ABC):
 
     def close(self) -> None:
         return None
-

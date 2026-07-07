@@ -3,6 +3,8 @@ const state = {
   busy: false,
   health: null,
   activeRequest: null,
+  databaseScope: '',
+  databaseLabel: 'All Databases',
 };
 
 const elements = {
@@ -16,6 +18,9 @@ const elements = {
   menuToggle: document.querySelector('#menuToggle'),
   rail: document.querySelector('#rail'),
   video: document.querySelector('#brandVideo'),
+  databaseScope: document.querySelector('#databaseScope'),
+  scopeNote: document.querySelector('#scopeNote'),
+  activeDatabaseLabel: document.querySelector('#activeDatabaseLabel'),
 };
 
 function escapeHtml(value) {
@@ -55,11 +60,62 @@ function formatCount(value) {
   return Number(value || 0).toLocaleString();
 }
 
+function databaseOptions(health) {
+  const databases = Array.isArray(health.available_databases) ? health.available_databases : [];
+  return databases.map(database => ({
+    value: database.source_database,
+    label: database.label || database.source_database,
+    objectCount: database.object_count || 0,
+  }));
+}
+
+function populateDatabaseScope(health) {
+  const previous = state.databaseScope;
+  const options = databaseOptions(health);
+  elements.databaseScope.innerHTML = '';
+
+  const all = document.createElement('option');
+  all.value = '';
+  all.textContent = 'All Databases';
+  elements.databaseScope.appendChild(all);
+
+  options.forEach(option => {
+    const node = document.createElement('option');
+    node.value = option.value;
+    node.textContent = `${option.label} (${formatCount(option.objectCount)})`;
+    node.dataset.label = option.label;
+    node.dataset.objectCount = String(option.objectCount);
+    elements.databaseScope.appendChild(node);
+  });
+
+  if (previous && options.some(option => option.value === previous)) {
+    elements.databaseScope.value = previous;
+  } else {
+    elements.databaseScope.value = '';
+  }
+  applyDatabaseScope(elements.databaseScope.value, { reset: false });
+}
+
+function applyDatabaseScope(value, { reset = true } = {}) {
+  const selected = [...elements.databaseScope.options].find(option => option.value === value);
+  state.databaseScope = value || '';
+  state.databaseLabel = selected?.dataset.label || selected?.textContent || 'All Databases';
+  if (!state.databaseScope) state.databaseLabel = 'All Databases';
+
+  elements.activeDatabaseLabel.textContent = state.databaseLabel;
+  elements.scopeNote.textContent = state.databaseScope
+    ? `Questions will retrieve evidence only from ${state.databaseLabel}.`
+    : 'Answers can use evidence from every indexed database.';
+
+  if (reset) resetConversation({ reload: false });
+}
+
 async function loadHealth() {
   try {
     const response = await fetch('/api/health');
     const health = await response.json();
     state.health = health;
+    populateDatabaseScope(health);
     document.querySelector('#objectCount').textContent = formatCount(health.object_count);
     document.querySelector('#schemaCount').textContent = formatCount(health.schema_count);
     document.querySelector('#chunkCount').textContent = formatCount(health.chunk_count);
@@ -94,6 +150,7 @@ function readinessMessage(health) {
 function appendUserMessage(text) {
   const node = document.querySelector('#userMessageTemplate').content.cloneNode(true);
   node.querySelector('.message-body').textContent = text;
+  node.querySelector('.message-label').textContent = `You / ${state.databaseLabel}`;
   elements.conversation.appendChild(node);
 }
 
@@ -186,6 +243,7 @@ async function ask(question) {
         message: question,
         history: state.history.slice(-10),
         request_id: requestId,
+        database_scope: state.databaseScope || null,
       }),
     });
     const payload = await response.json();
@@ -228,10 +286,10 @@ async function stopCurrentRequest() {
   await cancellation;
 }
 
-function resetConversation() {
+function resetConversation({ reload = true } = {}) {
   state.history = [];
   document.querySelectorAll('.message').forEach(node => node.remove());
-  if (!document.querySelector('#welcomeCard')) {
+  if (reload && !document.querySelector('#welcomeCard')) {
     window.location.reload();
   }
 }
@@ -258,6 +316,10 @@ elements.stop.addEventListener('click', stopCurrentRequest);
 elements.newThread.addEventListener('click', async () => {
   await stopCurrentRequest();
   resetConversation();
+});
+elements.databaseScope.addEventListener('change', async event => {
+  await stopCurrentRequest();
+  applyDatabaseScope(event.target.value);
 });
 elements.menuToggle.addEventListener('click', () => elements.rail.classList.toggle('open'));
 document.querySelectorAll('.prompt-chip').forEach(button => {
