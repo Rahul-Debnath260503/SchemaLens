@@ -68,3 +68,5 @@ SCHEMALENS_CATALOG_PATHS=output/*/manifests/catalog.json
 
 # Then restart UI
 .\.venv\Scripts\python.exe -m schemalens serve
+
+
