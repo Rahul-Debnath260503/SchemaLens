@@ -1,10 +1,13 @@
 # DB to Definition
 
-`db_to_definition` is a read-only PostgreSQL introspection pipeline. It extracts
-database structure into normalized JSON, recreation-oriented SQL, readable
-Markdown, and dependency manifests. The current milestone ends at complete
-database-information extraction; chatbot retrieval and answer generation come
-after the extraction output has been reviewed successfully.
+This project contains two production-oriented layers:
+
+- `db_introspection` is a read-only PostgreSQL introspection pipeline that
+  exports normalized JSON, recreation-oriented SQL, Markdown, and lineage.
+- `SchemaLens` is an evidence-grounded RAG application that indexes those
+  exports and answers database questions through a responsive web interface.
+
+See [SCHEMALENS.md](SCHEMALENS.md) for chatbot configuration and operation.
 
 ## What Is Extracted
 
@@ -54,7 +57,7 @@ Python 3.9 or later is supported.
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
-python -m pip install -r requirements.txt
+python -m pip install -r requirements-dev.txt
 ```
 
 The installed package can optionally expose the `db-to-definition` command:
@@ -65,6 +68,9 @@ python -m pip install -e .
 
 All examples below also work without installing the package by using
 `python -m db_introspection` from the project root.
+
+SchemaLens commands use `python -m schemalens` or the installed `schemalens`
+console command.
 
 ## 2. Configure the Database
 
@@ -189,4 +195,3 @@ python -m pytest
 The unit suite does not connect to a live database. A real `check-connection`
 and extraction run provide the integration verification for the configured
 PostgreSQL version and permissions.
-

@@ -1,0 +1,212 @@
+[
+  {
+    "id": "SD-01",
+    "category": "Schema and Design",
+    "question": "Which tables act as master or reference tables, and which are transactional? Explain how you identified them from naming, keys, constraints, dependencies, and usage.",
+    "expected_object_types": ["table"],
+    "risk": "high"
+  },
+  {
+    "id": "SD-02",
+    "category": "Schema and Design",
+    "question": "Identify tables that appear to be dimension tables versus fact tables in this database, and justify each classification with schema evidence.",
+    "expected_object_types": ["table"],
+    "risk": "medium"
+  },
+  {
+    "id": "SD-03",
+    "category": "Schema and Design",
+    "question": "Which tables appear to violate normalization principles? Identify the likely normal form violation and cite the columns or repeated structures that support the conclusion.",
+    "expected_object_types": ["table"],
+    "risk": "high"
+  },
+  {
+    "id": "SD-04",
+    "category": "Schema and Design",
+    "question": "Which tables form the core business workflow of the Odisha DSS system? Trace one complete data lifecycle from master inputs through processing to DSS outputs.",
+    "expected_object_types": ["table", "function", "procedure", "view"],
+    "risk": "critical"
+  },
+  {
+    "id": "SD-05",
+    "category": "Schema and Design",
+    "question": "Identify tables that appear unused or orphaned: no foreign-key relationships and no views, functions, or procedures referencing them. Distinguish confirmed catalog facts from heuristic conclusions.",
+    "expected_object_types": ["table"],
+    "risk": "high"
+  },
+  {
+    "id": "RD-01",
+    "category": "Relationships and Dependencies",
+    "question": "If a record is deleted from the master table public.m_mws, which downstream objects could be affected directly or indirectly? Separate enforced foreign-key impact from textual or inferred dependencies.",
+    "expected_object_types": ["table", "view", "function", "procedure"],
+    "risk": "critical"
+  },
+  {
+    "id": "RD-02",
+    "category": "Relationships and Dependencies",
+    "question": "Explain the database objects that depend on the real key mws_id. Group them by master data, operational inputs, DSS outputs, and analytics, and identify where referential integrity is actually enforced.",
+    "expected_object_types": ["table", "view", "function", "procedure"],
+    "risk": "critical"
+  },
+  {
+    "id": "RD-03",
+    "category": "Relationships and Dependencies",
+    "question": "Are there circular dependencies between tables, views, functions, or procedures? Show the cycle if one is evidenced; otherwise explain the limits of the available dependency metadata.",
+    "expected_object_types": ["table", "view", "function", "procedure"],
+    "risk": "high"
+  },
+  {
+    "id": "RD-04",
+    "category": "Relationships and Dependencies",
+    "question": "Which views combine data from the highest number of base objects, and what business purpose does each appear to serve? Support the ranking with dependency evidence.",
+    "expected_object_types": ["view", "table"],
+    "risk": "high"
+  },
+  {
+    "id": "RD-05",
+    "category": "Relationships and Dependencies",
+    "question": "Which foreign keys appear to be missing but logically should exist? Cite matching key columns, candidate parent tables, and the evidence and uncertainty behind each recommendation.",
+    "expected_object_types": ["table"],
+    "risk": "critical"
+  },
+  {
+    "id": "QU-01",
+    "category": "Query and Usage",
+    "question": "For the latest operational data per MWS or plot, which tables and timestamp or version columns should be used? Explain a deterministic latest-row strategy and any ambiguity in the schema.",
+    "expected_object_types": ["table", "view"],
+    "risk": "critical"
+  },
+  {
+    "id": "QU-02",
+    "category": "Query and Usage",
+    "question": "Which tables should be queried for historical trends, and which appear to hold only current state? Justify this using date columns, naming, constraints, and update patterns.",
+    "expected_object_types": ["table", "view"],
+    "risk": "high"
+  },
+  {
+    "id": "QU-03",
+    "category": "Query and Usage",
+    "question": "If query performance becomes an issue, which tables should be indexed first and on which columns? Account for existing indexes and explain the expected query patterns.",
+    "expected_object_types": ["table", "index"],
+    "risk": "high"
+  },
+  {
+    "id": "QU-04",
+    "category": "Query and Usage",
+    "question": "Which views appear read-heavy or computationally expensive and therefore should not be called inside transactional workflows? Explain using their definitions and dependencies.",
+    "expected_object_types": ["view", "table", "function"],
+    "risk": "medium"
+  },
+  {
+    "id": "QU-05",
+    "category": "Query and Usage",
+    "question": "Give database-specific examples of queries that should use views versus raw tables. Explain correctness, maintainability, security, and performance trade-offs for each example.",
+    "expected_object_types": ["view", "table"],
+    "risk": "medium"
+  },
+  {
+    "id": "FP-01",
+    "category": "Functions and Procedures",
+    "question": "Which functions encapsulate substantial business logic and which are simple retrieval or utility functions? Classify representative functions using their bodies, return types, and dependencies.",
+    "expected_object_types": ["function"],
+    "risk": "high"
+  },
+  {
+    "id": "FP-02",
+    "category": "Functions and Procedures",
+    "question": "Which stored procedures modify data across multiple tables? Explain their write targets, sequence of operations, and what can be established about transaction boundaries.",
+    "expected_object_types": ["procedure", "table"],
+    "risk": "critical"
+  },
+  {
+    "id": "FP-03",
+    "category": "Functions and Procedures",
+    "question": "Are there functions that appear to duplicate logic found in other functions, procedures, or views? Identify concrete pairs and the duplicated behavior.",
+    "expected_object_types": ["function", "procedure", "view"],
+    "risk": "high"
+  },
+  {
+    "id": "FP-04",
+    "category": "Functions and Procedures",
+    "question": "Which functions are safe for read-only analytics and which may modify data or have side effects? Use volatility, language, body statements, and dependencies as evidence.",
+    "expected_object_types": ["function"],
+    "risk": "critical"
+  },
+  {
+    "id": "FP-05",
+    "category": "Functions and Procedures",
+    "question": "For a representative multi-step function or procedure, what data-consistency risks exist if execution fails midway? State what the definition proves about exception and transaction handling.",
+    "expected_object_types": ["function", "procedure", "table"],
+    "risk": "critical"
+  },
+  {
+    "id": "DQ-01",
+    "category": "Data Quality and Risk",
+    "question": "Which columns appear operationally mandatory but are currently nullable? Provide database-specific candidates and explain why NOT NULL may be appropriate.",
+    "expected_object_types": ["table"],
+    "risk": "critical"
+  },
+  {
+    "id": "DQ-02",
+    "category": "Data Quality and Risk",
+    "question": "Which tables are most vulnerable to data inconsistency, and why? Consider missing constraints, duplicated keys, nullable identifiers, denormalized values, and write paths.",
+    "expected_object_types": ["table", "function", "procedure"],
+    "risk": "critical"
+  },
+  {
+    "id": "DQ-03",
+    "category": "Data Quality and Risk",
+    "question": "Identify columns with ENUM-like or status-code behavior where no CHECK, foreign key, or enum type appears to enforce allowed values.",
+    "expected_object_types": ["table"],
+    "risk": "high"
+  },
+  {
+    "id": "DQ-04",
+    "category": "Data Quality and Risk",
+    "question": "Where are the highest risks of duplicated data across tables? Cite backup, old, fixed, new, staging, or parallel output structures and explain the synchronization risk.",
+    "expected_object_types": ["table"],
+    "risk": "high"
+  },
+  {
+    "id": "DQ-05",
+    "category": "Data Quality and Risk",
+    "question": "Which database objects would be hardest to migrate to another platform, and why? Consider PostgreSQL-specific types, spatial data, procedural languages, dynamic SQL, and dependency depth.",
+    "expected_object_types": ["table", "view", "function", "procedure"],
+    "risk": "high"
+  },
+  {
+    "id": "RW-01",
+    "category": "Real-World Scenarios",
+    "question": "If a new developer joins the Odisha DSS team, which three tables should they understand first to grasp the system? Explain the role and relationships of each.",
+    "expected_object_types": ["table"],
+    "risk": "medium"
+  },
+  {
+    "id": "RW-02",
+    "category": "Real-World Scenarios",
+    "question": "If a DSS output report shows incorrect values, which tables, views, functions, and procedures should be audited first, and in what order? Give an evidence-based diagnostic path.",
+    "expected_object_types": ["table", "view", "function", "procedure"],
+    "risk": "critical"
+  },
+  {
+    "id": "RW-03",
+    "category": "Real-World Scenarios",
+    "question": "Which tables appear critical for daily operations versus background analytics or model processing? Explain the operational indicators used for classification.",
+    "expected_object_types": ["table", "view"],
+    "risk": "high"
+  },
+  {
+    "id": "RW-04",
+    "category": "Real-World Scenarios",
+    "question": "If an API layer were added, which existing views or read-only functions are the safest candidates to expose? Discuss stability, side effects, data sensitivity, and contract design.",
+    "expected_object_types": ["view", "function"],
+    "risk": "critical"
+  },
+  {
+    "id": "RW-05",
+    "category": "Real-World Scenarios",
+    "question": "Recommend one high-impact architectural improvement that would make this database easier to maintain long term. Ground the recommendation in multiple concrete schema objects and risks.",
+    "expected_object_types": ["table", "view", "function", "procedure"],
+    "risk": "high"
+  }
+]

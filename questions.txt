@@ -1,0 +1,59 @@
+1. Which tables are master/reference tables, and which are transactional? Cite specific evidence.
+
+2. Which tables behave like fact tables and dimension tables? Explain the classification.
+
+3. What is the business purpose of `public.m_mws`, based on its columns and dependencies?
+
+4. Trace the complete lifecycle of an `mws_id` from master data through calculations to DSS outputs.
+
+5. Which tables, views, functions, and procedures depend on `public.m_mws`?
+
+6. What would be affected if a row were deleted from `public.m_mws`?
+
+7. Which tables contain `mws_id` but do not have a foreign key to `public.m_mws`?
+
+8. Which tables contain `plot_id`, and how are they related?
+
+9. Identify missing foreign keys that logically should exist. Explain the evidence and uncertainty.
+
+10. Identify orphaned tables that have no foreign keys and are not referenced by views, functions, or procedures.
+
+11. Which tables appear to violate normalization principles? Cite the repeated columns or structures.
+
+12. Which nullable columns probably should be `NOT NULL`, and why?
+
+13. Which columns appear to contain status, category, or ENUM-like values without a check constraint?
+
+14. Where is duplicate data most likely to occur because of missing primary keys or unique constraints?
+
+15. Which tables should be used for historical trends, and which represent only the current state?
+
+16. For each time-series table, which timestamp or date column should determine the latest record?
+
+17. Which tables store rainfall-related information? Explain the role of each table and its important columns.
+
+18. Which columns and objects participate in groundwater calculations?
+
+19. Which function or procedure updates DSS outputs? Trace its read and write dependencies.
+
+20. Which functions contain business calculations rather than simple data retrieval?
+
+21. Which functions are safe for read-only analytics, and which can modify database state?
+
+22. Which procedures modify multiple tables? Explain their operation order and transaction risks.
+
+23. Are any calculations duplicated across multiple functions, procedures, views, or generated columns?
+
+24. Which functions use dynamic SQL, and what security or maintenance risks do they introduce?
+
+25. Which views join the greatest number of tables? Explain their likely business purpose.
+
+26. Which views are expensive or complex enough that they should not be used in transactional workflows?
+
+27. Which tables and columns should be indexed first to improve common joins and filtering?
+
+28. If a DSS report contains incorrect values, which tables, views, functions, and procedures should be audited first and in what order?
+
+29. Which three tables should a new developer understand first to learn this database? Justify the selection.
+
+30. Recommend one high-impact architectural improvement based on concrete problems found in this schema.

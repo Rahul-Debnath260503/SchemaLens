@@ -1,6 +1,9 @@
 __pycache__/
 *.py[cod]
 .pytest_cache/
+.pytest-tmp*/
+.tmp-test-*/
+test-temp-run/
 .coverage
 htmlcov/
 .venv/
@@ -11,4 +14,9 @@ output/
 
 # Keep real credentials local. Use configuration.example.ini as the template.
 configuration.ini
+.env
 
+# Local chatbot indexes and optional branded media are generated/private assets.
+.schemalens/
+assets/*.mp4
+evaluation/results/

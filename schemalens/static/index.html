@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#112a2e">
+  <title>SchemaLens</title>
+  <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/styles.css?v=3">
+</head>
+<body>
+  <div class="terrain terrain-a" aria-hidden="true"></div>
+  <div class="terrain terrain-b" aria-hidden="true"></div>
+
+  <div class="app-shell">
+    <aside class="rail" id="rail">
+      <div class="brand-lockup">
+        <div class="logo-stage" aria-label="SchemaLens logo">
+          <video id="brandVideo" src="/api/logo" muted loop autoplay playsinline preload="auto"></video>
+          <div class="logo-fallback" id="logoFallback">
+            <span class="lens-ring"></span>
+            <span class="lens-core">S</span>
+          </div>
+        </div>
+        <div>
+          <p class="eyebrow">Database observatory</p>
+          <h1>SchemaLens</h1>
+        </div>
+      </div>
+
+      <button class="new-thread" id="newThread" type="button">
+        <span>New investigation</span>
+        <span class="button-mark">+</span>
+      </button>
+
+      <section class="rail-section atlas-section">
+        <div class="section-heading">
+          <span>Knowledge atlas</span>
+          <span class="live-dot" id="liveDot"></span>
+        </div>
+        <div class="atlas-grid">
+          <div class="metric"><strong id="objectCount">--</strong><span>objects</span></div>
+          <div class="metric"><strong id="schemaCount">--</strong><span>schemas</span></div>
+          <div class="metric"><strong id="chunkCount">--</strong><span>chunks</span></div>
+          <div class="metric"><strong id="sourceCount">--</strong><span>databases</span></div>
+        </div>
+      </section>
+
+      <section class="rail-section">
+        <div class="section-heading"><span>Ask by example</span></div>
+        <div class="prompt-list">
+          <button class="prompt-chip" type="button">Which table stores rainfall data?</button>
+          <button class="prompt-chip" type="button">Which columns support groundwater calculations?</button>
+          <button class="prompt-chip" type="button">Which function updates DSS outputs?</button>
+          <button class="prompt-chip" type="button">Trace dependencies for a reporting view.</button>
+        </div>
+      </section>
+
+      <div class="rail-footer">
+        <div class="status-orb"><span></span></div>
+        <div>
+          <strong id="systemStatus">Checking system</strong>
+          <small id="systemDetail">Reading catalog state...</small>
+        </div>
+      </div>
+    </aside>
+
+    <main class="workspace">
+      <header class="topbar">
+        <button class="menu-toggle" id="menuToggle" type="button" aria-label="Open navigation">
+          <span></span><span></span>
+        </button>
+        <div>
+          <p class="breadcrumb">Odisha DSS <span>/</span> schema intelligence</p>
+          <h2>Ask the architecture</h2>
+        </div>
+        <div class="runtime-badges">
+          <span class="runtime-badge" id="providerBadge">provider</span>
+          <span class="runtime-badge accent" id="vectorBadge">vector</span>
+        </div>
+      </header>
+
+      <section class="conversation" id="conversation" aria-live="polite">
+        <div class="welcome-card" id="welcomeCard">
+          <div class="coordinate">20.9517 N / 85.0985 E</div>
+          <p class="kicker">Your schema has a story.</p>
+          <h3>Follow the data,<br><em>not the guesswork.</em></h3>
+          <p class="welcome-copy">SchemaLens searches extracted definitions, columns, routines, and lineage to produce answers grounded in database evidence.</p>
+          <div class="scope-line">
+            <span></span>
+            <p>No live queries. No invented objects. Every answer leaves a trail.</p>
+          </div>
+        </div>
+      </section>
+
+      <footer class="composer-wrap">
+        <form class="composer" id="chatForm">
+          <textarea id="messageInput" rows="1" maxlength="4000" placeholder="Ask about a table, column, function, view, or dependency..." aria-label="Message SchemaLens"></textarea>
+          <div class="composer-bottom">
+            <span class="composer-hint"><kbd>Enter</kbd> ask <i></i> <kbd>Shift</kbd> + <kbd>Enter</kbd> newline</span>
+            <div class="composer-actions">
+              <button class="stop-button" id="stopButton" type="button" aria-label="Stop generating answer" hidden>
+                <span class="stop-square" aria-hidden="true"></span>
+                <span>Stop</span>
+              </button>
+              <button class="send-button" id="sendButton" type="submit" aria-label="Send question">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg>
+              </button>
+            </div>
+          </div>
+        </form>
+        <p class="disclaimer">SchemaLens reasons over extracted metadata. Verify critical decisions against the source database.</p>
+      </footer>
+    </main>
+  </div>
+
+  <template id="userMessageTemplate">
+    <article class="message user-message">
+      <div class="message-label">You</div>
+      <div class="message-body"></div>
+    </article>
+  </template>
+
+  <template id="assistantMessageTemplate">
+    <article class="message assistant-message">
+      <div class="assistant-marker"><span></span></div>
+      <div class="message-content">
+        <div class="message-label">SchemaLens <span class="answer-meta"></span></div>
+        <div class="message-body prose"></div>
+        <div class="sources-block"></div>
+      </div>
+    </article>
+  </template>
+
+  <script src="/static/app.js?v=3" defer></script>
+</body>
+</html>
