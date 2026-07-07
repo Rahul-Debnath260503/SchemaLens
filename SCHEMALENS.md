@@ -329,3 +329,41 @@ python -m schemalens check
 The test suite uses local fakes for provider calls and does not transmit database
 metadata. Live indexing begins only when you add the Hugging Face key and run
 the explicit `index` command.
+
+
+# Real-World Problem It Solves
+## SchemaLens solves a very common enterprise problem: teams often work with large databases that nobody fully understands anymore.
+## In real organizations, databases usually contain hundreds or thousands of tables, views, functions, stored procedures, and legacy objects. New developers, analysts, QA teams, support teams, and architects spend a lot of time asking:
+- Which table stores this data?
+- Which function updates this output?
+- Where does this column come from?
+- Which tables are connected?
+- Is this table still used?
+- What will break if this object changes?
+## Normally, answering these questions requires manually checking pgAdmin, SQL scripts, old documentation, developers, or production code. SchemaLens turns the database itself into a searchable knowledge base.
+
+# How It Helps People Regularly
+- It helps developers understand unfamiliar databases faster.
+- It helps data analysts find the correct tables and columns without depending on senior engineers.
+- It helps QA teams trace data flow and validate reports.
+- It helps architects identify dependencies, redundancy, and risky database objects.
+- It helps onboarding because a new team member can ask questions instead of reading thousands of SQL objects manually.
+- It helps teams working across multiple databases because they can select the database first and ask focused questions.
+
+# Impact
+- The biggest impact is reducing database discovery time.
+- Instead of spending hours searching schema objects manually, a user can ask:
+- Which table stores rainfall data?
+- Which columns are used for groundwater calculation?
+- Which function updates DSS outputs?
+- Show dependencies for this reporting view.
+- SchemaLens gives an evidence-grounded answer with source objects.
+- This improves:
+- Developer productivity
+- Database maintainability
+- Knowledge transfer
+- Impact analysis
+- Debugging speed
+- Report validation
+- Cross-team collaboration
+## In short, SchemaLens acts like a database architect assistant for teams that manage complex PostgreSQL systems.
